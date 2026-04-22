@@ -1,0 +1,688 @@
+{% extends "admin/change_form.html" %}
+{% load i18n static %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    :root {
+        --v0-bg: #09090b;
+        --v0-card: #18181b;
+        --v0-border: #27272a;
+        --v0-muted: #71717a;
+        --v0-text: #fafafa;
+        --v0-accent: #3b82f6;
+        --v0-success: #22c55e;
+        --v0-warning: #f59e0b;
+        --v0-danger: #ef4444;
+    }
+
+    /* Hide related widget links */
+    .related-widget-wrapper-link,
+    .change-related, .add-related,
+    .delete-related, .view-related {
+        display: none !important;
+    }
+
+    /* Order Header - Modern Dark */
+    .order-header-v0 {
+        background: var(--v0-bg);
+        border: 1px solid var(--v0-border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .order-header-v0 h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--v0-text);
+        margin: 0 0 12px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .order-header-v0 .order-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        color: var(--v0-muted);
+        font-size: 0.875rem;
+    }
+
+    .order-header-v0 .order-meta span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Info Cards Grid */
+    .info-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .info-card-v0 {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.2s ease;
+    }
+
+    .dark .info-card-v0 {
+        background: var(--v0-card);
+        border-color: var(--v0-border);
+    }
+
+    .info-card-v0:hover {
+        border-color: var(--v0-accent);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+    }
+
+    .info-card-v0 .card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .dark .info-card-v0 .card-header {
+        border-color: var(--v0-border);
+    }
+
+    .info-card-v0 .card-header h3 {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #71717a;
+        margin: 0;
+    }
+
+    .info-card-v0 .card-content p {
+        margin: 8px 0;
+        font-size: 0.875rem;
+        color: #374151;
+    }
+
+    .dark .info-card-v0 .card-content p {
+        color: #a1a1aa;
+    }
+
+    .info-card-v0 .card-content strong {
+        color: #09090b;
+        font-weight: 600;
+    }
+
+    .dark .info-card-v0 .card-content strong {
+        color: var(--v0-text);
+    }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-processing { background: #dbeafe; color: #1e40af; }
+    .status-shipped { background: #ede9fe; color: #5b21b6; }
+    .status-delivered { background: #dcfce7; color: #166534; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+    /* Order Items Table - Modern */
+    .items-section {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+    .dark .items-section {
+        background: var(--v0-card);
+        border-color: var(--v0-border);
+    }
+
+    .items-section .section-header {
+        background: #f9fafb;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dark .items-section .section-header {
+        background: var(--v0-bg);
+        border-color: var(--v0-border);
+    }
+
+    .items-section .section-header h2 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #09090b;
+        margin: 0;
+    }
+
+    .dark .items-section .section-header h2 {
+        color: var(--v0-text);
+    }
+
+    /* Table styling */
+    .inline-group table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .inline-group thead {
+        background: #f9fafb;
+    }
+
+    .dark .inline-group thead {
+        background: var(--v0-bg);
+    }
+
+    .inline-group thead th {
+        padding: 12px 16px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #71717a;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .dark .inline-group thead th {
+        border-color: var(--v0-border);
+    }
+
+    .inline-group tbody tr {
+        border-bottom: 1px solid #e5e7eb;
+        transition: background-color 0.15s ease;
+    }
+
+    .dark .inline-group tbody tr {
+        border-color: var(--v0-border);
+    }
+
+    .inline-group tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    .dark .inline-group tbody tr:hover {
+        background: rgba(255,255,255,0.02);
+    }
+
+    .inline-group tbody td {
+        padding: 12px 16px;
+        vertical-align: middle;
+    }
+
+    .inline-group tbody input,
+    .inline-group tbody select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        background: #ffffff;
+        transition: all 0.15s ease;
+    }
+
+    .dark .inline-group tbody input,
+    .dark .inline-group tbody select {
+        background: var(--v0-bg);
+        border-color: var(--v0-border);
+        color: var(--v0-text);
+    }
+
+    .inline-group tbody input:focus,
+    .inline-group tbody select:focus {
+        outline: none;
+        border-color: var(--v0-accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+label[for="id_total_amount"] {
+  font-weight: 900; /* very bold */
+  font-size: x-large;
+}
+}
+
+label[for="id_total_amount"] span {
+  font-weight: normal; /* star normal */
+}
+
+
+    /* Total column */
+    .item-total-cell {
+        font-weight: 700;
+        font-size: 0.875rem;
+        color: #09090b;
+        font-family: ui-monospace, monospace;
+        text-align: right;
+        min-width: 100px;
+    }
+
+    .dark .item-total-cell {
+        color: var(--v0-text);
+    }
+
+    /* Delete button */
+    .delete-item-btn {
+        background: transparent;
+        border: 1px solid #e5e7eb;
+        color: #71717a;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .delete-item-btn:hover {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #dc2626;
+    }
+
+    .dark .delete-item-btn:hover {
+        background: rgba(220, 38, 38, 0.1);
+    }
+
+    /* Add row */
+    .add-row a {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 16px !important;
+        background: var(--v0-bg) !important;
+        color: var(--v0-text) !important;
+        border: 1px solid var(--v0-border) !important;
+        border-radius: 8px !important;
+        font-size: 0.875rem !important;
+        font-weight: 500 !important;
+        text-decoration: none !important;
+        transition: all 0.15s ease !important;
+        margin: 16px !important;
+    }
+
+    .add-row a:hover {
+        background: var(--v0-card) !important;
+        border-color: var(--v0-accent) !important;
+    }
+
+    /* Order Summary Card */
+    .order-summary-v0 {
+        background: var(--v0-bg);
+        border: 1px solid var(--v0-border);
+        border-radius: 12px;
+        padding: 24px;
+        margin: 24px 0;
+    }
+
+    .order-summary-v0 h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--v0-text);
+        margin: 0 0 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--v0-border);
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .summary-row .label {
+        color: var(--v0-muted);
+        font-size: 0.875rem;
+    }
+
+    .summary-row .value {
+        color: var(--v0-text);
+        font-weight: 600;
+        font-size: 0.875rem;
+        font-family: ui-monospace, monospace;
+    }
+
+    .summary-row.discount-row .value {
+        color: var(--v0-success);
+    }
+
+    .summary-total {
+        background: var(--v0-card);
+        margin: 16px -24px -24px;
+        padding: 20px 24px;
+        border-radius: 0 0 12px 12px;
+        border-top: 1px solid var(--v0-border);
+    }
+
+    .summary-total .label {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--v0-text);
+    }
+
+    .summary-total .value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--v0-success);
+    }
+
+    /* Deleted row */
+    .deleted-row {
+        opacity: 0.4;
+        text-decoration: line-through;
+        background: rgba(239, 68, 68, 0.05) !important;
+    }
+
+    /* Hide DELETE checkboxes */
+    input[id*="DELETE"],
+    label[for*="DELETE"] {
+        display: none !important;
+    }
+
+    /* Form wrapper spacing */
+    .form-section-wrapper {
+        margin-top: 24px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .info-cards-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .order-header-v0 .order-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-admin-container">
+    {% if original %}
+    <div style="text-align: right; margin-bottom: 12px;">
+        <a href="{% url 'admin:order_invoice' object_id=original.pk %}" target="_blank" 
+           class="button" 
+           style="display:inline-block; background:#000; color:#fff; padding:8px 14px; border-radius:8px; text-decoration:none; font-weight:700;">🖨️ Print Invoice</a>
+    </div>
+    {% endif %}
+
+    <!-- Main Form -->
+    <div class="form-section-wrapper">
+        {{ block.super }}
+    </div>
+
+
+
+</div>
+{% endblock %}
+
+{% block admin_change_form_document_ready %}
+{{ block.super }}
+<script>
+(function($) {
+    $(document).ready(function() {
+        // Product prices cache
+        var productPrices = {};
+        
+        // Get product price API URL
+        var getPriceUrl = '{% url "admin:get_product_price" product_id=0 %}'.replace('/0/', '/');
+        
+        // Add custom columns to table
+        function setupTable() {
+            var headerRow = $('.inline-group thead tr');
+            
+            // Add Total header
+            if (headerRow.find('.total-header').length === 0) {
+                headerRow.append('<th class="total-header" style="text-align: right; min-width: 120px;">Total</th>');
+            }
+            
+            // Add Actions header
+            if (headerRow.find('.actions-header').length === 0) {
+                headerRow.append('<th class="actions-header" style="text-align: center; width: 100px;">Actions</th>');
+            }
+            
+            // Process each row
+            $('.inline-group tbody tr:not(.empty-form)').each(function() {
+                var row = $(this);
+                
+                // Add total cell
+                if (row.find('.item-total-cell').length === 0) {
+                    row.append('<td class="item-total-cell">৳0.00</td>');
+                }
+                
+                // Add actions cell
+                if (row.find('.actions-cell').length === 0) {
+                    var deleteCheckbox = row.find('input[type="checkbox"][id*="DELETE"]');
+                    if (deleteCheckbox.length) {
+                        var deleteBtn = $('<button type="button" class="delete-item-btn">Remove</button>');
+                        
+                        deleteBtn.on('click', function(e) {
+                            e.preventDefault();
+                            if (confirm('Remove this item?')) {
+                                deleteCheckbox.prop('checked', true);
+                                row.addClass('deleted-row');
+                                deleteBtn.prop('disabled', true).text('Removed');
+                                calculateRowTotal(row);
+                                updateSummary();
+                            }
+                        });
+                        
+                        row.append('<td class="actions-cell" style="text-align: center;"></td>');
+                        row.find('.actions-cell').append(deleteBtn);
+                    }
+                }
+                
+                // Calculate initial total
+                calculateRowTotal(row);
+            });
+            
+            updateSummary();
+        }
+        
+        // Fetch product price from server
+        function fetchProductPrice(productId, callback) {
+            if (productPrices[productId]) {
+                callback(productPrices[productId]);
+                return;
+            }
+            
+            $.ajax({
+                url: getPriceUrl + productId + '/',
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    if (data.success) {
+                        productPrices[productId] = data.price;
+                        callback(data.price);
+                    }
+                },
+                error: function() {
+                    console.log('Could not fetch product price');
+                }
+            });
+        }
+        
+        // Auto-fill price when product is selected
+        $(document).on('change', 'select[name$="-product"]', function() {
+            var row = $(this).closest('tr');
+            var productId = $(this).val();
+            var priceField = row.find('input[name$="-price"]');
+            
+            if (productId && priceField.length) {
+                fetchProductPrice(productId, function(price) {
+                    priceField.val(price);
+                    calculateRowTotal(row);
+                    updateSummary();
+                });
+            }
+        });
+        
+        // Calculate row total - EDITABLE QUANTITY AND PRICE
+        function calculateRowTotal(row) {
+            var deleteCheckbox = row.find('input[name$="DELETE"]');
+            if (deleteCheckbox.length && deleteCheckbox.is(':checked')) {
+                row.find('.item-total-cell').text('৳0.00');
+                return;
+            }
+            
+            var quantity = parseFloat(row.find('input[name$="quantity"]').val()) || 0;
+            var price = parseFloat(row.find('input[name$="price"]').val()) || 0;
+            var total = quantity * price;
+            
+            row.find('.item-total-cell').text('৳' + total.toFixed(2));
+        }
+        
+        // Update order summary
+        function updateSummary() {
+            var subtotal = 0;
+            
+            $('.inline-group tbody tr:not(.empty-form)').each(function() {
+                var row = $(this);
+                var deleteCheckbox = row.find('input[name$="DELETE"]');
+                
+                if (deleteCheckbox.length && deleteCheckbox.is(':checked')) {
+                    return;
+                }
+                
+                var quantity = parseFloat(row.find('input[name$="quantity"]').val()) || 0;
+                var price = parseFloat(row.find('input[name$="price"]').val()) || 0;
+                subtotal += quantity * price;
+            });
+            
+            var deliveryCharge = parseFloat($('input[name="delivery_charge"]').val()) || 0;
+            var manualDiscount = parseFloat($('input[name="manual_discount"]').val()) || 0;
+            var couponDiscount = parseFloat($('input[name="coupon_discount"]').val()) || 0;
+            var totalDiscount = manualDiscount + couponDiscount;
+            var grandTotal = Math.max(0, subtotal - totalDiscount + deliveryCharge);
+            
+            // Update total_amount field
+            var totalField = $('input[name="total_amount"]');
+            if (totalField.length) {
+                totalField.val(grandTotal.toFixed(2));
+            }
+            
+            // Create or update summary card
+            var summaryCard = $('.order-summary-v0');
+            if (summaryCard.length === 0) {
+                var summaryHtml = `
+                <div class="order-summary-v0">
+                    <h3>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"></line>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                        Order Summary
+                    </h3>
+                    <div class="summary-row">
+                        <span class="label">Subtotal</span>
+                        <span class="value subtotal-val">৳0.00</span>
+                    </div>
+                    <div class="summary-row discount-row" style="display: none;">
+                        <span class="label">Total Discount</span>
+                        <span class="value discount-val">-৳0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="label">Delivery Charge</span>
+                        <span class="value delivery-val">৳0.00</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span class="label">Grand Total</span>
+                        <span class="value total-val">৳0.00</span>
+                    </div>
+                </div>`;
+                
+                $('.form-section-wrapper').after(summaryHtml);
+                summaryCard = $('.order-summary-v0');
+            }
+            
+            summaryCard.find('.subtotal-val').text('৳' + subtotal.toFixed(2));
+            summaryCard.find('.delivery-val').text('৳' + deliveryCharge.toFixed(2));
+            summaryCard.find('.total-val').text('৳' + grandTotal.toFixed(2));
+            
+            if (totalDiscount > 0) {
+                summaryCard.find('.discount-row').show();
+                summaryCard.find('.discount-val').text('-৳' + totalDiscount.toFixed(2));
+            } else {
+                summaryCard.find('.discount-row').hide();
+            }
+        }
+        
+        // Listen for manual_discount and coupon_discount field changes
+        $(document).on('input change', 'input[name="manual_discount"], input[name="coupon_discount"]', function() {
+            updateSummary();
+        });
+        
+        // Delivery charges from StoreSettings (passed from backend)
+        var deliveryChargeInsideDhaka = {% if delivery_charge_inside_dhaka %}{{ delivery_charge_inside_dhaka }}{% else %}70.00{% endif %};
+        var deliveryChargeOutsideDhaka = {% if delivery_charge_outside_dhaka %}{{ delivery_charge_outside_dhaka }}{% else %}130.00{% endif %};
+        
+        // Auto-update delivery charge based on location
+        $(document).on('change', 'select[name="delivery_location"]', function() {
+            var deliveryField = $('input[name="delivery_charge"]');
+            if (deliveryField.length) {
+                if ($(this).val() === 'inside_dhaka') {
+                    deliveryField.val(deliveryChargeInsideDhaka.toFixed(2));
+                } else if ($(this).val() === 'outside_dhaka') {
+                    deliveryField.val(deliveryChargeOutsideDhaka.toFixed(2));
+                }
+                updateSummary();
+            }
+        });
+        
+        // Event listeners for REAL-TIME quantity and price changes
+        $(document).on('input change', 'input[name$="quantity"], input[name$="price"]', function() {
+            calculateRowTotal($(this).closest('tr'));
+            updateSummary();
+        });
+        
+        $(document).on('input change', 'input[name="delivery_charge"]', function() {
+            updateSummary();
+        });
+        
+        // Handle new rows added via formset
+        $(document).on('formset:added', function(event, $row) {
+            setTimeout(function() {
+                setupTable();
+            }, 100);
+        });
+        
+        // Initialize on load
+        setTimeout(function() {
+            setupTable();
+            // Ensure delivery charge is set according to selected delivery location on initial load
+            var deliverySelect = $('select[name="delivery_location"]');
+            if (deliverySelect.length) {
+                deliverySelect.trigger('change');
+            }
+        }, 300);
+    });
+})(django.jQuery || jQuery);
+</script>
+{% endblock %}

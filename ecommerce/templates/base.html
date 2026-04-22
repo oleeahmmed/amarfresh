@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+{% load static %}
+{% load i18n %}
+<html lang="bn">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}আমার ফ্রেশ - Premium Quality Nuts & Dry Foods | Online Grocery Store{% endblock %}</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description"
+    content="{% block meta_description %}আমার ফ্রেশ বিডি - আপনার বিশ্বস্ত প্রিমিয়াম মানের বাদাম এবং শুকনো খাবারের উৎস। তাজা, স্বাস্থ্যকর এবং পুষ্টিতে ভরপুর। Bosila, Mohammadpur, Dhaka থেকে দ্রুত ডেলিভারি।{% endblock %}">
+  <meta name="keywords"
+    content="{% block meta_keywords %}আমার ফ্রেশ বিডি, বাদাম, শুকনো খাবার, স্বাস্থ্যকর খাবার, প্রিমিয়াম কোয়ালিটি, অর্গানিক, ঢাকা ডেলিভারি, Amar Fresh BD, nuts, dry foods{% endblock %}">
+  <meta name="author" content="{{ store_settings.store_name|default:'🌿 আমার ফ্রেশ বিডি' }}">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+
+  <!-- Open Graph Meta Tags -->
+  <meta property="og:title"
+    content="{% block og_title %}আমার ফ্রেশ বিডি - Premium Quality Nuts & Dry Foods | Online Grocery Store{% endblock %}">
+  <meta property="og:description"
+    content="{% block og_description %}Welcome to Amar Fresh – your trusted source for premium quality nuts and dry foods. Fresh, healthy, and packed with nutrition.{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{% static 'images/og-default.jpg' %}{% endblock %}">
+  <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:site_name" content="{{ store_settings.store_name|default:'🌿 আমার ফ্রেশ বিডি' }}">
+  <meta property="og:locale" content="bn_BD">
+
+  <!-- Twitter Card Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title"
+    content="{% block twitter_title %}আমার ফ্রেশ বিডি - Premium Quality Nuts & Dry Foods | Online Grocery Store{% endblock %}">
+  <meta name="twitter:description"
+    content="{% block twitter_description %}Welcome to Amar Fresh – your trusted source for premium quality nuts and dry foods.{% endblock %}">
+  <meta name="twitter:image" content="{% block twitter_image %}{% static 'images/og-default.jpg' %}{% endblock %}">
+
+  <!-- Additional SEO Meta Tags -->
+  <meta name="theme-color" content="#14b8a6">
+  <meta name="msapplication-TileColor" content="#14b8a6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="{{ store_settings.store_name|default:'আমার ফ্রেশ বিডি' }}">
+
+  <!-- Structured Data -->
+  {% block structured_data %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "{{ store_settings.store_name|default:'আমার ফ্রেশ বিডি' }}",
+    "alternateName": "Amar Fresh BD",
+    "url": "{{ request.build_absolute_uri }}",
+    "logo": "{% if store_settings.logo %}{{ request.build_absolute_uri }}{{ store_settings.logo.url }}{% else %}{% static 'images/logo-light.svg' %}{% endif %}",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "{{ store_settings.contact_phone|default:'01337-343737' }}",
+      "contactType": "customer service",
+      "email": "{{ store_settings.contact_email|default:'nabihaenterprise453@gmail.com' }}",
+      "availableLanguage": ["Bengali", "English"]
+    },
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "{{ store_settings.address|default:'Bosila, Mohammadpur' }}",
+      "addressLocality": "Dhaka",
+      "addressCountry": "BD"
+    },
+    "sameAs": [
+      {% if store_settings.facebook_url %}"{{ store_settings.facebook_url }}"{% endif %}
+      {% if store_settings.twitter_url %}{% if store_settings.facebook_url %},{% endif %}"{{ store_settings.twitter_url }}"{% endif %}
+      {% if store_settings.instagram_url %}{% if store_settings.facebook_url or store_settings.twitter_url %},{% endif %}"{{ store_settings.instagram_url }}"{% endif %}
+    ]
+  }
+  </script>
+  {% endblock %}
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: 'oklch(0.696 0.17 162.48)',
+            'primary-dark': 'oklch(0.596 0.17 162.48)',
+          },
+          fontFamily: {
+            'bangla': ['Hind Siliguri', 'Noto Sans Bengali', 'SolaimanLipi', 'Arial', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+  
+  <!-- Extra CSS Block -->
+  {% block extra_css %}{% endblock %}
+  
+  <!-- Custom Header Code Injection -->
+  {% if store_settings.header_code %}
+  {{ store_settings.header_code|safe }}
+  {% endif %}
+</head>
+
+<body class="font-bangla bg-white text-gray-900 min-h-screen">
+
+  <!-- Messages Display -->
+  {% if messages %}
+  <div class="fixed top-4 right-4 z-50 space-y-2">
+    {% for message in messages %}
+    <div class="{% if message.tags == 'error' %}bg-red-500{% else %}bg-green-500{% endif %} text-white px-6 py-3 rounded-lg shadow-lg">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Include Header -->
+  {% include 'includes/header.html' %}
+
+  <!-- Include Cart Sidebar and Modals -->
+  {% include 'includes/cart_sidebar.html' %}
+
+  <!-- Main Content -->
+  <main class="bg-gray-50 min-h-screen">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- Include Footer -->
+  {% include 'includes/footer.html' %}
+
+  <!-- JavaScript -->
+  <script src="{% static 'js/main.js' %}"></script>
+
+  {% block extra_js %}{% endblock %}
+  
+  <!-- Custom Footer Code Injection -->
+  {% if store_settings.footer_code %}
+  {{ store_settings.footer_code|safe }}
+  {% endif %}
+
+</body>
+</html>

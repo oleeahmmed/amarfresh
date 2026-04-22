@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - {{ order.order_number }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        
+        .no-print {
+            display: block;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .print-btn {
+            background: #2d5016;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .print-btn:hover {
+            background: #1f3a0f;
+        }
+        
+        .invoice {
+            width: 210mm;
+            height: 148.5mm;
+            background: #ffffff;
+            margin: 0 auto;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1.5px solid #2d5016;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logo-section img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+        
+        .store-info h1 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 2px;
+        }
+        
+        .store-info p {
+            font-size: 8px;
+            color: #555;
+            margin: 0.5px 0;
+            line-height: 1.1;
+        }
+        
+        .invoice-title {
+            text-align: right;
+        }
+        
+        .invoice-title h2 {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d5016;
+            margin-bottom: 1px;
+        }
+        
+        .invoice-title p {
+            font-size: 9px;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        /* Bill To Section */
+        .bill-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 8px;
+            background: #f8f9f7;
+            border: 1px solid #d4d9d1;
+            border-radius: 4px;
+        }
+        
+        .bill-to h3,
+        .order-info h3 {
+            font-size: 8px;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 4px;
+            border-bottom: 1px solid #2d5016;
+            padding-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        .bill-to p,
+        .order-info p {
+            font-size: 8px;
+            color: #333;
+            margin: 1px 0;
+            line-height: 1.2;
+        }
+        
+        /* Items Table */
+        .items-section {
+            margin-bottom: 12px;
+        }
+        
+        .items-section h3 {
+            font-size: 9px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            border-bottom: 1px solid #2d5016;
+            padding-bottom: 2px;
+            color: #2d5016;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        
+        table thead {
+            background: #f0f4ed;
+            border-top: 1px solid #2d5016;
+            border-bottom: 1.5px solid #2d5016;
+        }
+        
+        table th {
+            padding: 4px 6px;
+            text-align: left;
+            font-size: 8px;
+            font-weight: 700;
+            color: #2d5016;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+        
+        table td {
+            padding: 4px 6px;
+            font-size: 8px;
+            color: #333;
+            border-bottom: 0.5px solid #e5e7e3;
+        }
+        
+        table tbody tr:hover {
+            background: #fafbf9;
+        }
+        
+        .amount-col {
+            text-align: right;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+        
+        /* Summary */
+        .summary {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+        
+        .summary-box {
+            width: 200px;
+            border: 1px solid #d4d9d1;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 8px;
+            border-bottom: 0.5px solid #e5e7e3;
+            font-size: 8px;
+            background: #fafbf9;
+        }
+        
+        .summary-row.total {
+            background: #2d5016;
+            color: white;
+            font-weight: 700;
+            border: none;
+            font-size: 9px;
+            padding: 5px 8px;
+        }
+        
+        .summary-label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .summary-row.total .summary-label {
+            color: white;
+        }
+        
+        /* Footer */
+        .footer {
+            border-top: 1px solid #d4d9d1;
+            padding-top: 8px;
+            font-size: 8px;
+            color: #777;
+            text-align: center;
+            line-height: 1.2;
+        }
+        
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .invoice {
+                width: 210mm;
+                height: 148.5mm;
+                margin: 0;
+                padding: 20px;
+                box-shadow: none;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+            }
+            
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<body>
+    <!-- Print Button -->
+    <div class="no-print">
+        <button class="print-btn" onclick="window.print()">
+            🖨️ Print Invoice
+        </button>
+    </div>
+
+    <!-- Invoice Page -->
+    <div class="invoice">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-section">
+                {% if store_settings.logo %}
+                    <img src="{{ store_settings.logo.url }}" alt="Logo">
+                {% endif %}
+                <div class="store-info">
+                    <h1>{{ store_settings.store_name }}</h1>
+                    <p>📞 {{ store_settings.contact_phone }}</p>
+                    <p>✉️ {{ store_settings.contact_email }}</p>
+                    <p>📍 {{ store_settings.address }}</p>
+                </div>
+            </div>
+            <div class="invoice-title">
+                <h2>INVOICE</h2>
+                <p>#{{ order.order_number }}</p>
+            </div>
+        </div>
+
+        <!-- Bill To Section -->
+        <div class="bill-section">
+            <div class="bill-to">
+                <h3>BILL TO:</h3>
+                <p><strong>{{ order.full_name }}</strong></p>
+                <p>📞 {{ order.phone }}</p>
+                <p>✉️ {{ order.email }}</p>
+                <p>{{ order.address }}</p>
+                <p>{{ order.get_delivery_location_display }}</p>
+            </div>
+            <div class="order-info">
+                <h3>ORDER DETAILS:</h3>
+                <p><strong>Order Number:</strong> {{ order.order_number }}</p>
+                <p><strong>Date:</strong> {{ order.created_at|date:"d M, Y" }}</p>
+                <p><strong>Time:</strong> {{ order.created_at|date:"g:i A" }}</p>
+                <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="items-section">
+            <h3>ORDER ITEMS</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th>Description</th>
+                        <th style="width: 80px; text-align: center;">Qty</th>
+                        <th style="width: 100px; text-align: right;">Price</th>
+                        <th style="width: 100px; text-align: right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ item.product.name }}</strong><br>
+                            <!-- <span style="color: #999; font-size: 10px;">SKU: PRD-{{ item.product.id }}</span> -->
+                        </td>
+                        <td style="text-align: center;">{{ item.quantity }}</td>
+                        <td class="amount-col">৳{{ item.price|floatformat:2 }}</td>
+                        <td class="amount-col">৳{{ item.total_price|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #999;">No items found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary">
+            <div class="summary-box">
+                <div class="summary-row">
+                    <span class="summary-label">Subtotal:</span>
+                    <span>৳{{ subtotal|floatformat:2 }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Delivery Charge:</span>
+                    <span>৳{{ order.delivery_charge|floatformat:2 }}</span>
+                </div>
+                <div class="summary-row total">
+                    <span class="summary-label">GRAND TOTAL:</span>
+                    <span>৳{{ order.total_amount|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Special Instructions -->
+        {% if order.special_instructions %}
+        <div style="background: #f5f9f2; border: 1px solid #2d5016; border-radius: 4px; padding: 10px; margin-bottom: 15px; font-size: 11px;">
+            <strong style="color: #2d5016;">📝 Special Instructions:</strong><br>
+            <span style="color: #333;">{{ order.special_instructions }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="footer">
+            <p style="font-weight: 600; color: #2d5016; margin-bottom: 2px;">Thank you for your business!</p>
+            <p>{{ store_settings.store_name }}</p>
+            <p style="margin-top: 3px;">Computer-generated invoice</p>
+        </div>
+    </div>
+
+    <script>
+        // Auto print can be removed if not needed
+        // window.print();
+    </script>
+</body>
+</html>
